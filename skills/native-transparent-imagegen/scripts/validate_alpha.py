@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only validation for native-alpha PNG and WebP assets."""
+"""Read-only validation for still native-alpha PNG and WebP assets."""
 
 from __future__ import annotations
 
@@ -39,7 +39,6 @@ def inspect(path: Path, require_transparent_corners: bool) -> dict[str, object]:
 
     try:
         with Image.open(path) as image:
-            image.load()
             image_format = (image.format or "").upper()
             result["format"] = image_format
             result["dimensions"] = [image.width, image.height]
@@ -48,6 +47,11 @@ def inspect(path: Path, require_transparent_corners: bool) -> dict[str, object]:
 
             if image_format not in SUPPORTED_FORMATS:
                 failures.append("format-must-be-png-or-webp")
+            elif getattr(image, "n_frames", 1) > 1:
+                failures.append("animated-image-not-supported")
+                return result
+
+            image.load()
 
             encoded_alpha = "A" in image.getbands() or "transparency" in image.info
             result["encoded_alpha"] = encoded_alpha
