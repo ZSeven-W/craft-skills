@@ -57,6 +57,7 @@ python3 \
 
 The file passes the technical gate only when:
 
+- it is a single-frame PNG or WebP; multi-frame files are not checked frame by frame;
 - its decoded pixels contain an alpha channel;
 - at least one pixel is fully transparent and at least one is visible;
 - required padding corners are transparent when the asset is meant to be isolated; and
